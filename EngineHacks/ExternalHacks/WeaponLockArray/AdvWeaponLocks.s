@@ -4,7 +4,7 @@
 
 .global AdvWeaponLocks
 .type AdvWeaponLocks, %function
-AdvWeaponLocks: @return usability bool in r0
+AdvWeaponLocks: @return 0 for cannot use, 1 for can use, or 2 to have no effect
 
 push {r4-r7,r14}
 mov r4,r0 @character pointer
@@ -14,7 +14,7 @@ mov r6,r2 @character wrank
 mov r0,r5
 bl LockIDGetter
 cmp r0,#0
-beq RetTrue
+beq RetNoEffect
 
 @get array pointer
 lsl r0,#2 @x4
@@ -22,7 +22,7 @@ ldr r1,=WeaponLockArrayPointerTable
 add r7,r0,r1
 ldr r0,[r7]
 cmp r0,#0
-beq RetTrue
+beq RetNoEffect
 
 @actually load the byte at the start of the array + set the array pointer in r7
 mov r7,r0
@@ -102,6 +102,10 @@ b GoBack
 
 RetTrue:
 mov r0,#1
+b GoBack
+
+RetNoEffect:
+mov r0,#2
 b GoBack
 
 RetFalse:
